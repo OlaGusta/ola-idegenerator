@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ola's Akvarell Idégenerator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --water-1: #e8f4f8;
+    --water-2: #b8dde6;
+    --water-3: #7cbccb;
+    --water-4: #4a9aad;
+    --water-5: #2d7a8e;
+    --pigment-warm: #d4956a;
+    --pigment-rose: #c47d8a;
+    --pigment-gold: #d4a855;
+    --pigment-sage: #8baa7e;
+    --ink: #2c3e50;
+    --paper: #faf8f5;
+    --paper-warm: #f5f0e8;
+    --shadow: rgba(44, 62, 80, 0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -20%;
+    right: -10%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(ellipse, rgba(124,188,203,0.12) 0%, rgba(212,149,106,0.06) 50%, transparent 70%);
+    border-radius: 60% 40% 50% 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -15%;
+    left: -10%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(ellipse, rgba(196,125,138,0.1) 0%, rgba(139,170,126,0.06) 50%, transparent 70%);
+    border-radius: 40% 60% 50% 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2.5rem 2rem;
+    background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(232,244,248,0.5));
+    border-radius: var(--radius);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(184,221,230,0.3);
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--water-5), var(--pigment-warm));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .header .subtitle { font-size: 1rem; color: var(--water-4); font-weight: 300; }
+  .header .philosophy { margin-top: 1rem; font-style: italic; color: var(--pigment-rose); font-size: 0.9rem; opacity: 0.85; }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: 0 2px 12px var(--shadow);
+    border-left: 4px solid var(--water-3);
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card:nth-child(2) { border-left-color: var(--pigment-warm); }
+  .stat-card:nth-child(3) { border-left-color: var(--pigment-sage); }
+  .stat-card:nth-child(4) { border-left-color: var(--pigment-gold); }
+
+  .stat-card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 0.3rem; }
+  .stat-card .value { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+  .stat-card .detail { font-size: 0.78rem; color: #999; margin-top: 0.2rem; }
+
+  .burnout-section {
+    background: linear-gradient(135deg, #fff, var(--paper-warm));
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    margin-bottom: 2.5rem;
+    border: 1px solid rgba(212,168,85,0.2);
+  }
+
+  .burnout-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .burnout-header h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+
+  .burnout-level { font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 20px; font-weight: 500; }
+  .burnout-level.low { background: #e8f5e9; color: #2e7d32; }
+  .burnout-level.medium { background: #fff3e0; color: #e65100; }
+  .burnout-level.high { background: #ffebee; color: #c62828; }
+
+  .burnout-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 0.8rem; }
+  .burnout-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease, background 0.5s ease; }
+  .burnout-tip { font-size: 0.85rem; color: #777; font-style: italic; }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 2rem;
+    background: white;
+    padding: 0.3rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px var(--shadow);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 0.7rem 1.2rem;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #888;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--ink); background: var(--paper); }
+  .tab.active { background: var(--water-4); color: white; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section { margin-bottom: 2.5rem; }
+
+  /* Generator */
+  .generator {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: 0 2px 16px var(--shadow);
+  }
+
+  .generator-controls { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+  .gen-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--water-2);
+    background: white;
+    border-radius: 25px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    color: var(--water-5);
+  }
+
+  .gen-btn:hover { background: var(--water-1); }
+  .gen-btn.active { background: var(--water-4); color: white; border-color: var(--water-4); }
+
+  .generate-main {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    background: linear-gradient(135deg, var(--water-4), var(--water-5));
+    color: white;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+  }
+
+  .generate-main:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(45,122,142,0.3); }
+
+  .idea-output { margin-top: 1.5rem; display: none; }
+
+  .idea-card {
+    background: linear-gradient(135deg, var(--paper), var(--paper-warm));
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(184,221,230,0.3);
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .idea-card .idea-type { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--water-4); margin-bottom: 0.4rem; font-weight: 600; }
+  .idea-card h4 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .idea-card p { font-size: 0.88rem; line-height: 1.6; color: #555; margin-bottom: 0.5rem; }
+
+  .idea-meta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem; }
+  .idea-tag { font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 12px; background: var(--water-1); color: var(--water-5); font-weight: 500; }
+  .idea-tag.time { background: #fff3e0; color: #e65100; }
+  .idea-tag.tool { background: #e8f5e9; color: #2e7d32; }
+  .idea-tag.wow { background: #fce4ec; color: #c62828; }
+  .idea-tag.recept { background: #e8f5e9; color: #2e7d32; }
+  .idea-tag.function-tag { font-weight: 600; }
+
+  /* Caption blocks */
+  .caption-block {
+    background: white;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: #555;
+    line-height: 1.5;
+    border-left: 3px solid var(--water-3);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .caption-block .caption-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #aaa;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  .caption-block::after {
+    content: 'Kopiera';
+    position: absolute;
+    top: 0.3rem;
+    right: 0.5rem;
+    font-size: 0.65rem;
+    color: #bbb;
+  }
+
+  .caption-block.copied::after { content: 'Kopierad!'; color: var(--pigment-sage); }
+
+  .caption-block.channel-ig { border-left-color: var(--water-4); }
+  .caption-block.channel-akv { border-left-color: var(--pigment-warm); }
+  .caption-block.channel-loose { border-left-color: var(--pigment-sage); }
+  .caption-block.channel-joy { border-left-color: var(--pigment-rose); }
+
+  /* Principle callout */
+  .principle-callout {
+    background: rgba(124,188,203,0.08);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+    color: var(--water-5);
+    border: 1px solid rgba(124,188,203,0.15);
+  }
+
+  .principle-callout strong { font-weight: 600; }
+
+  /* Strategy cards */
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .strategy-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: transform 0.2s;
+    border-top: 3px solid var(--water-3);
+  }
+
+  .strategy-card:nth-child(2) { border-top-color: var(--pigment-warm); }
+  .strategy-card:nth-child(3) { border-top-color: var(--pigment-rose); }
+  .strategy-card:nth-child(4) { border-top-color: var(--pigment-sage); }
+  .strategy-card:nth-child(5) { border-top-color: var(--pigment-gold); }
+  .strategy-card:nth-child(6) { border-top-color: var(--water-4); }
+  .strategy-card:nth-child(7) { border-top-color: var(--pigment-warm); }
+  .strategy-card:nth-child(8) { border-top-color: var(--pigment-rose); }
+
+  .strategy-card:hover { transform: translateY(-3px); }
+  .strategy-card h4 { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .strategy-card p { font-size: 0.85rem; line-height: 1.5; color: #666; }
+  .strategy-card .impact { margin-top: 0.8rem; font-size: 0.75rem; font-weight: 600; color: var(--pigment-sage); }
+
+  /* Hashtag */
+  .hashtag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .hashtag {
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .hashtag.niche { background: var(--water-1); color: var(--water-5); }
+  .hashtag.broad { background: #fff3e0; color: #e65100; }
+  .hashtag.micro { background: #e8f5e9; color: #2e7d32; }
+  .hashtag.community { background: #fce4ec; color: var(--pigment-rose); }
+  .hashtag.selected { outline: 2px solid var(--water-4); outline-offset: 1px; }
+  .hashtag:hover { transform: scale(1.05); }
+
+  /* Weekly planner */
+  .week-planner { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+
+  .day-card {
+    background: white;
+    border-radius: 12px;
+    padding: 0.8rem;
+    text-align: center;
+    box-shadow: 0 1px 6px var(--shadow);
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .day-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px var(--shadow); }
+  .day-card.rest-day { background: var(--paper-warm); opacity: 0.7; }
+
+  .day-card .day-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #999; margin-bottom: 0.3rem; }
+
+  .day-card .day-type {
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 8px;
+    margin-bottom: 0.3rem;
+    display: inline-block;
+    font-weight: 600;
+  }
+
+  .day-card .day-type.wow { background: #fce4ec; color: #c62828; }
+  .day-card .day-type.recept { background: #e8f5e9; color: #2e7d32; }
+  .day-card .day-type.community-type { background: var(--water-1); color: var(--water-5); }
+  .day-card .day-type.story { background: #f3e5f5; color: #7b1fa2; }
+  .day-card .day-type.engage { background: #fff3e0; color: #e65100; }
+  .day-card .day-type.rest { background: var(--paper-warm); color: #999; }
+
+  .day-card .day-idea { font-size: 0.72rem; color: #555; line-height: 1.3; flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 0.2rem; }
+  .day-card .day-channels { font-size: 0.6rem; color: #aaa; margin-top: 0.2rem; }
+  .day-card .time-est { font-size: 0.6rem; color: #bbb; margin-top: 0.2rem; }
+
+  /* Batch */
+  .batch-plan { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 2px 12px var(--shadow); }
+  .batch-step { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #f0f0f0; }
+  .batch-step:last-child { border-bottom: none; }
+  .batch-num { width: 28px; height: 28px; border-radius: 50%; background: var(--water-3); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; flex-shrink: 0; }
+  .batch-step h4 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .batch-step p { font-size: 0.82rem; color: #777; line-height: 1.4; }
+
+  /* Reminder */
+  .reminder-box {
+    background: linear-gradient(135deg, rgba(139,170,126,0.15), rgba(212,168,85,0.1));
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    border: 1px solid rgba(139,170,126,0.25);
+    margin-top: 2rem;
+  }
+
+  .reminder-box h3 { font-family: 'Playfair Display', serif; color: var(--pigment-sage); margin-bottom: 0.5rem; font-size: 1.1rem; }
+  .reminder-box p { font-size: 0.88rem; line-height: 1.6; color: #666; }
+  .reminder-box ul { margin-top: 0.5rem; padding-left: 1.2rem; font-size: 0.85rem; color: #666; line-height: 1.8; }
+
+  /* Checklist */
+  .checklist { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 2px 12px var(--shadow); margin-top: 1.5rem; }
+  .checklist h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 0.8rem; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.4rem 0; font-size: 0.85rem; color: #555; }
+  .checklist-item input[type="checkbox"] { margin-top: 0.15rem; accent-color: var(--water-4); }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.6rem; }
+    .week-planner { grid-template-columns: repeat(3, 1fr); }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .tab { padding: 0.6rem 0.8rem; font-size: 0.78rem; }
+    .app { padding: 1rem; }
+  }
+
+  @media (max-width: 480px) {
+    .week-planner { grid-template-columns: 1fr 1fr; }
+    .stats-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>Mellan det synliga och det undflyende</h1>
+    <div class="subtitle">Idégenerator &mdash; Ola Gustafsson &mdash; akvarell &amp; Instagram</div>
+    <div class="philosophy">"Målningen får vara målningen. Posten måste vara dess entré."</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="label">Nuvarande följare</div>
+      <div class="value">400</div>
+      <div class="detail">Startpunkt Q2 2026</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Mål följare</div>
+      <div class="value">520+</div>
+      <div class="detail">+30% till juli 2026</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Publiceringsrytm</div>
+      <div class="value">Tis&ndash;Tor&ndash;Sön</div>
+      <div class="detail">Kväll 18&ndash;21</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Tid per vecka</div>
+      <div class="value">~3&ndash;4h</div>
+      <div class="detail">Inkl. engagement</div>
+    </div>
+  </div>
+
+  <div class="burnout-section">
+    <div class="burnout-header">
+      <h3>Balansmätare</h3>
+      <span class="burnout-level low" id="burnoutLevel">Hållbart</span>
+    </div>
+    <div class="burnout-bar">
+      <div class="burnout-fill" id="burnoutFill" style="width: 25%; background: linear-gradient(90deg, #4caf50, #8bc34a);"></div>
+    </div>
+    <div class="burnout-tip" id="burnoutTip">
+      Repeterbar kvalitet &gt; maximal produktion. Metoden måste gå att leva med.
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('ideas')">Idégenerator</button>
+    <button class="tab" onclick="switchTab('weekly')">Veckoplan</button>
+    <button class="tab" onclick="switchTab('viral')">Virala strategier</button>
+    <button class="tab" onclick="switchTab('strategies')">Principer</button>
+    <button class="tab" onclick="switchTab('hashtags')">Hashtags</button>
+    <button class="tab" onclick="switchTab('batch')">Arbetsflöde</button>
+    <button class="tab" onclick="switchTab('checklist')">Checklista</button>
+  </div>
+
+  <!-- TAB: Idégenerator -->
+  <div class="tab-content active" id="tab-ideas">
+    <div class="section">
+      <div class="generator">
+        <h3 style="font-family:'Playfair Display',serif; margin-bottom:0.5rem;">Generera content-idéer</h3>
+        <p style="font-size:0.85rem;color:#777;margin-bottom:1rem;">Varje idé har funktion (WOW eller RECEPT), kanal-anpassade captions och reveal&nbsp;&amp;&nbsp;conceal-princip inbyggd.</p>
+
+        <div class="generator-controls">
+          <button class="gen-btn active" onclick="setCategory('all', this)">Alla</button>
+          <button class="gen-btn" onclick="setCategory('wow', this)">WOW</button>
+          <button class="gen-btn" onclick="setCategory('recept', this)">RECEPT</button>
+          <button class="gen-btn" onclick="setCategory('reel', this)">Reels</button>
+          <button class="gen-btn" onclick="setCategory('carousel', this)">Karusell</button>
+          <button class="gen-btn" onclick="setCategory('story', this)">Stories</button>
+          <button class="gen-btn" onclick="setCategory('collab', this)">Collab</button>
+          <button class="gen-btn" onclick="setCategory('emergent', this)">Emergent</button>
+        </div>
+
+        <button class="generate-main" onclick="generateIdea()">Generera ny idé</button>
+        <div class="idea-output" id="ideaOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Veckoplan -->
+  <div class="tab-content" id="tab-weekly">
+    <div class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 style="font-family:'Playfair Display',serif;">Veckoplan</h3>
+        <button class="gen-btn active" onclick="generateWeek()" style="font-size:0.8rem;">Ny vecka</button>
+      </div>
+      <p style="font-size:0.85rem;color:#777;margin-bottom:0.5rem;">
+        Tisdag: RECEPT / sparvärde. Torsdag: WOW / reveal. Söndag: community / samling.
+      </p>
+      <p style="font-size:0.78rem;color:#aaa;margin-bottom:1.5rem;">
+        FB-grupper: nästa förmiddag ~09&ndash;10 med gruppanpassad text.
+      </p>
+      <div class="week-planner" id="weekPlanner"></div>
+      <div style="margin-top:1rem;padding:1rem;background:var(--paper-warm);border-radius:12px;">
+        <p style="font-size:0.82rem;color:#888;">
+          <strong>Total uppskattad tid:</strong> <span id="weekTotal">~3.5 timmar</span> (exkl. själva målandet)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Virala strategier -->
+  <div class="tab-content" id="tab-viral">
+    <div class="section">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;">Virala strategier 2026</h3>
+      <p style="font-size:0.85rem;color:#777;margin-bottom:1.5rem;">
+        Algoritmiska och taktiska insikter från internet-research. Vad som faktiskt driver räckvidd och tillväxt för konstnärer just nu.
+      </p>
+      <div class="strategy-grid" id="viralGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Principer -->
+  <div class="tab-content" id="tab-strategies">
+    <div class="section">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;">Principer &mdash; Emergent Futures + projektlärdomar</h3>
+      <p style="font-size:0.85rem;color:#777;margin-bottom:0.5rem;">
+        Paradigmskiftet: Instagram som emergent kreativ praktik, inte marknadsföringskampanj.
+      </p>
+      <p style="font-size:0.82rem;color:#aaa;margin-bottom:1.5rem;">
+        Fyra faser (Engage → Disclose → Deviate → Emerge) + nyckelbegrepp + projektprinciper.
+      </p>
+      <div class="strategy-grid" id="strategyGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Hashtags -->
+  <div class="tab-content" id="tab-hashtags">
+    <div class="section">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;">Hashtag-strategi</h3>
+      <p style="font-size:0.85rem;color:#777;margin-bottom:1rem;">
+        5&ndash;8 hashtags. Rotera set. Kombinera breda, nischade och lokala. Byt 1&ndash;2 efter motiv.
+      </p>
+
+      <h4 style="font-size:0.8rem;color:var(--water-4);text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;">Nisch (watercolor)</h4>
+      <div class="hashtag-cloud" id="hashNiche"></div>
+
+      <h4 style="font-size:0.8rem;color:#e65100;text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;">Bredare (art)</h4>
+      <div class="hashtag-cloud" id="hashBroad"></div>
+
+      <h4 style="font-size:0.8rem;color:#2e7d32;text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;">Mikro-nisch</h4>
+      <div class="hashtag-cloud" id="hashMicro"></div>
+
+      <h4 style="font-size:0.8rem;color:var(--pigment-rose);text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;">Community &amp; engagement</h4>
+      <div class="hashtag-cloud" id="hashCommunity"></div>
+
+      <div style="margin-top:1.5rem;padding:1rem;background:white;border-radius:12px;box-shadow:0 2px 8px var(--shadow);">
+        <h4 style="font-size:0.9rem;margin-bottom:0.5rem;">Valda hashtags</h4>
+        <div id="hashCopied" style="font-size:0.85rem;color:#888;min-height:2rem;">Klicka på hashtags ovan...</div>
+        <button onclick="copyHashtags()" style="margin-top:0.5rem;padding:0.4rem 1rem;background:var(--water-4);color:white;border:none;border-radius:8px;font-size:0.8rem;cursor:pointer;">Kopiera alla</button>
+        <button onclick="clearHashtags()" style="margin-top:0.5rem;padding:0.4rem 1rem;background:#eee;color:#888;border:none;border-radius:8px;font-size:0.8rem;cursor:pointer;margin-left:0.5rem;">Rensa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Arbetsflöde -->
+  <div class="tab-content" id="tab-batch">
+    <div class="section">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;">Arbetsflöde &mdash; före, under och efter post</h3>
+      <p style="font-size:0.85rem;color:#777;margin-bottom:1.5rem;">
+        Batch-filma + det strukturerade arbetsflödet från projektet.
+      </p>
+
+      <div class="batch-plan">
+        <div class="batch-step">
+          <div class="batch-num">1</div>
+          <div>
+            <h4>Bestäm postens funktion</h4>
+            <p><strong>WOW</strong> (räckvidd, reveal, känsla) eller <strong>RECEPT</strong> (sparvärde, lärpoäng, metod). När de blandas för mycket blir innehållet otydligt.</p>
+          </div>
+        </div>
+        <div class="batch-step">
+          <div class="batch-num">2</div>
+          <div>
+            <h4>Välj första rutan med hårdast visuell läsbarhet</h4>
+            <p>Första rutan är ett beslut. Makro/detalj slår ibland helbild om detaljen väcker nyfikenhet. Tänk: vad är det för fråga första sekunden planterar?</p>
+          </div>
+        </div>
+        <div class="batch-step">
+          <div class="batch-num">3</div>
+          <div>
+            <h4>Skriv caption &mdash; reveal &amp; conceal</h4>
+            <p>2&ndash;3 korta beats. En tydlig observation eller känsla. Ingen överlastad slutsats. Texten ska hjälpa bilden att andas, inte konkurrera med den. Olas röst: kort, rak, återhållen.</p>
+          </div>
+        </div>
+        <div class="batch-step">
+          <div class="batch-num">4</div>
+          <div>
+            <h4>Översätt till varje kanal</h4>
+            <p><strong>Instagram:</strong> engelska, kort, stark förpackning.<br><strong>Akvarellmålarna:</strong> svenska, vardaglig, gärna process.<br><strong>Loose Watercolors:</strong> engelska, teknisk, konkret lärpoäng.<br><strong>Joy of Watercolour:</strong> varm, mänsklig, känsla &gt; teknik.<br><strong>NAS:</strong> meriter, sammanhang, mått, papper.</p>
+          </div>
+        </div>
+        <div class="batch-step">
+          <div class="batch-num">5</div>
+          <div>
+            <h4>Publicera &amp; var närvarande</h4>
+            <p>Posta kväll 18&ndash;21, tis/tors/sön. Story som trafikmotor (hård hook, CTA). Var närvarande första timmen. FB-grupper nästa förmiddag ~09&ndash;10.</p>
+          </div>
+        </div>
+        <div class="batch-step">
+          <div class="batch-num">6</div>
+          <div>
+            <h4>Utvärdera efter 24&ndash;48h</h4>
+            <p>Tre frågor: Vad fungerade? Vad fungerade inte? Vad testar vi nästa gång? Mät: sparningar, retention, icke-följare &mdash; inte bara likes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reminder-box">
+        <h3>Kom ihåg, Ola</h3>
+        <p>Förra höstens experiment visade att för mycket content-skapande dränerade kreativiteten. Hela planen är byggd runt:</p>
+        <ul>
+          <li><strong>Konst först, förpackning direkt efter</strong> &mdash; verket styr, men posten hjälper det att bli sett</li>
+          <li><strong>Repeterbar kvalitet &gt; maximal produktion</strong> &mdash; metoden måste gå att leva med</li>
+          <li><strong>Batch-filma</strong> &mdash; filma under målandet, redigera i en session, schemalägg 2 veckor</li>
+          <li><strong>15 min engagement/dag</strong> &mdash; sätt en timer, sen sluta</li>
+          <li><strong>Testa genom små variationer</strong> &mdash; byt en sak i taget (hook, omslag, ordning, format)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Checklista -->
+  <div class="tab-content" id="tab-checklist">
+    <div class="section">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:1rem;">Checklista inför publicering</h3>
+
+      <div class="checklist">
+        <h4>Före post</h4>
+        <div class="checklist-item"><input type="checkbox"><span>Postens funktion bestämd: WOW eller RECEPT</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Kanalordning vald (IG först, FB-grupper nästa förmiddag)</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Första rutan har starkast visuell läsbarhet</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Caption skriven i Olas röst (kort, rak, reveal &amp; conceal)</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Texten anpassad per kanal</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Story-spår förberett (trafikmotor, inte kopia)</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>5&ndash;8 hashtags valda (roterade set)</span></div>
+      </div>
+
+      <div class="checklist" style="margin-top:1rem;">
+        <h4>Vid publicering</h4>
+        <div class="checklist-item"><input type="checkbox"><span>Rätt tidsfönster (kväll 18&ndash;21, tis/tors/sön)</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Närvarande första timmen</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Story publicerad med hård hook + CTA</span></div>
+      </div>
+
+      <div class="checklist" style="margin-top:1rem;">
+        <h4>Efter 24&ndash;48 timmar</h4>
+        <div class="checklist-item"><input type="checkbox"><span>Vad fungerade?</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Vad fungerade inte?</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Vad testar vi nästa gång?</span></div>
+        <div class="checklist-item"><input type="checkbox"><span>Mätvärden noterade (sparningar, retention, icke-följare)</span></div>
+      </div>
+
+      <div class="reminder-box" style="margin-top:1.5rem;">
+        <h3>Komprimerad minneslista</h3>
+        <ul>
+          <li>Skriv kortare</li>
+          <li>Visa starkare först</li>
+          <li>Förklara mindre</li>
+          <li>Anpassa mer per kanal</li>
+          <li>Skilj reveal från recept</li>
+          <li>Använd stories som draglok, inte utfyllnad</li>
+          <li>Mät sparningar, retention och icke-följare</li>
+          <li>Testa små variationer</li>
+          <li>Behåll Olas röst</li>
+          <li>Låt bilden göra mer av jobbet</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA — all captions follow reveal & conceal, Ola's voice
+// Each idea has: function (WOW/RECEPT), format, channel captions
+// ============================================================
+
+const ideas = {
+  reel: [
+    {
+      title: "Full painting timelapse — blank to finished",
+      fn: "WOW", format: "Reels",
+      desc: "Hela processen från tomt papper till färdigt verk. 15-30 sek. Reveal-format: starkaste vyn som hook, sedan processen.",
+      ig: "There's a moment where the water stops fighting and starts painting for you.\n\nThis was that painting.",
+      akv: "Ibland släpper man kontrollen och vattnet tar över. Det här var en sån stund.",
+      loose: "Wet-on-wet start, then lifting light back in the final stage. The whole process in 25 seconds.",
+      joy: "Sometimes the best brush is patience. This one painted itself, almost.",
+      time: "0 min extra", viral: "Hög",
+      principle: "Första sekunden avgör: öppna med starkaste vyn, inte processen."
+    },
+    {
+      title: "First brushstroke vs final result",
+      fn: "WOW", format: "Reels",
+      desc: "Närbild på första penseldrag, snabbklipp till färdig målning. Överraskningselementet driver räckvidd.",
+      ig: "First stroke. Last stroke.\n\nEverything between was just listening.",
+      akv: "Första draget sätter tonen. Sen handlar det mest om att inte förstöra det.",
+      loose: "From the initial wash to the final edge — the whole painting lives in that gap.",
+      joy: "It starts with one stroke. And then you just keep showing up.",
+      time: "5 min", viral: "Mycket hög",
+      principle: "Reveal & conceal: visa slutresultatet tidigt, låt processen vara brödsmulorna."
+    },
+    {
+      title: "Color mixing — no music, just water",
+      fn: "WOW", format: "Reels",
+      desc: "Närbilder på färgblandning. Vatten, pigment, papper. Naturligt ljud. Tillfredsställande, delbart.",
+      ig: "Water. Pigment. Paper.\n\nNothing else needed.",
+      akv: "Det finns något med just det ögonblicket när pigmentet möter vattnet.",
+      loose: "Cadmium yellow deep into ultramarine. The granulation does the rest.",
+      joy: "The quietest part of painting is often the most beautiful.",
+      time: "5 min", viral: "Hög",
+      principle: "ASMR-format: låt materialet tala. Inga ord behövs."
+    },
+    {
+      title: "'What happens if...' — one variable changed",
+      fn: "RECEPT", format: "Reels",
+      desc: "Experimentformat. Testa en enda variabel: 'What if I use only one color?' Nyfikenhet som hook.",
+      ig: "What happens when you take away every color but one?\n\nSomething quieter. Something truer.",
+      akv: "Vad händer om man bara använder en enda färg? Jag testade. Resultatet överraskade mig.",
+      loose: "Single pigment study: raw umber only. Full value range from one tube.",
+      joy: "Sometimes limitation is the best teacher.",
+      time: "10 min", viral: "Mycket hög",
+      principle: "Block & Shift-tänkande (från Innovation Design): blockera en variabel, följ det oväntade."
+    },
+    {
+      title: "Speed up + slow down at the bloom",
+      fn: "WOW", format: "Reels",
+      desc: "Snabb timelapse som saktar ner vid det mest dramatiska ögonblicket — när färgen bloomar.",
+      ig: "You can plan the brushstroke.\n\nYou can't plan what the water does next.",
+      akv: "Man planerar draget. Vattnet planerar resten.",
+      loose: "The bloom at 0:12 — that's wet-on-wet timing doing exactly what it should.",
+      joy: "The water always knows something you don't.",
+      time: "10 min redigering", viral: "Mycket hög",
+      principle: "Payoff-timing: bygg spänning genom fart, leverera genom stillhet."
+    },
+    {
+      title: "Same subject: then vs now",
+      fn: "WOW", format: "Reels",
+      desc: "Visa din utveckling. Samma motiv, olika år. Resonerar starkt, bjuder in till berättelse.",
+      ig: "Same bridge. Different eyes.\n\n2020 — 2026.",
+      akv: "Samma plats, sex år emellan. Jag ser ljuset annorlunda nu.",
+      loose: "Left: 2020, every edge hard. Right: 2026, half the strokes, twice the light.",
+      joy: "Growth isn't always louder. Sometimes it's just quieter.",
+      time: "20 min", viral: "Mycket hög",
+      principle: "Tidsavstånd skapar naturlig reveal. Låt bilderna bära jämförelsen, inte texten."
+    },
+    {
+      title: "When the water decides",
+      fn: "WOW", format: "Reels",
+      desc: "Oförutsägbara ögonblick i akvarell — exaptiva potentialer som blir vackra av sig själva.",
+      ig: "I didn't paint this part.\n\nThe water did.",
+      akv: "Det var inte meningen att det skulle bli så här. Men det blev bättre.",
+      loose: "Unintended bloom — the kind you can't reproduce. Just document.",
+      joy: "Happy accidents aren't accidents. They're invitations.",
+      time: "0 min extra", viral: "Hög",
+      principle: "Exaptiva potentialer (Innovation Design): det oavsiktliga kan vara det mest värdefulla."
+    },
+    {
+      title: "Edge vs no edge — one technique, visual proof",
+      fn: "RECEPT", format: "Reels",
+      desc: "Visa skillnaden mellan hård och mjuk kant på samma motiv. Tydlig lärpoäng, sparbart.",
+      ig: "Hard edge. Soft edge.\n\nThe difference isn't technique. It's intention.",
+      akv: "Hård kant vs mjuk kant — det handlar egentligen om vad man vill att ögat ska göra.",
+      loose: "Sharp vs lost edges on the same subject. Timing the wetness is everything.",
+      joy: "One painting. Two kinds of silence at the edges.",
+      time: "15 min", viral: "Hög",
+      principle: "RECEPT-format: tydlig jämförelse, sparbar lärpoäng. Visa, förklara inte."
+    },
+  ],
+  carousel: [
+    {
+      title: "5 steps: sketch to finished watercolor",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Steg-för-steg i 5-7 bilder. Karuseller får 3.4x fler sparningar. Samlingsposter slår ofta enskilda verk.",
+      ig: "Five steps. One painting.\n\nSwipe for the full process — from first pencil line to final wash.\n\nSave for your next session.",
+      akv: "Steg för steg, från skiss till färdig akvarell. Det finns alltid ett ögonblick i mitten där allt ser hopplöst ut.",
+      loose: "Step-by-step breakdown: pencil sketch → first wash → mid-tones → lifting → final details. Timing notes on each slide.",
+      joy: "Five quiet steps. Each one a small decision about what to keep and what to let go.",
+      time: "15 min", viral: "Hög",
+      principle: "Samlingsposter har högre strategiskt värde än vi först trodde. Mer att stanna i."
+    },
+    {
+      title: "My current palette — 5 colors and why",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Swatches med namn. Material-content presterar bra, sparbart.",
+      ig: "Five colors. That's all.\n\nSwipe to see what's on the palette this month.",
+      akv: "Fem färger just nu. Ibland räcker det med färre beslut.",
+      loose: "Current palette: burnt sienna, raw umber, ultramarine, yellow ochre, Payne's gray. Swatch + mix ratios on each slide.",
+      joy: "Fewer colors, more conversations between them.",
+      time: "15 min", viral: "Medel",
+      principle: "Material-content har inbyggt sparvärde. Visa swatches, namnge pigment."
+    },
+    {
+      title: "What I see vs what I paint",
+      fn: "WOW", format: "Karusell",
+      desc: "Referens bredvid tolkning. Visar din unika stil. Bjuder in reflektion.",
+      ig: "The camera sees light.\n\nI try to paint what the light felt like.",
+      akv: "Referensbilden fångar det synliga. Akvarellen fångar det andra.",
+      loose: "Reference → interpretation. I dropped the sky value and pushed the warm tones forward. Swipe to compare.",
+      joy: "A photograph remembers. A painting reimagines.",
+      time: "5 min", viral: "Medel-Hög",
+      principle: "Reveal & conceal: låt paret referens/målning skapa spänning. Texten öppnar, förklarar inte."
+    },
+    {
+      title: "Same subject, 3 different approaches",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Ett motiv, tre tekniker. Visar bredd och bjuder in diskussion.",
+      ig: "One subject. Three approaches.\n\nWet-on-wet. Dry brush. Mixed.\n\nSwipe — which one pulls you in?",
+      akv: "Samma motiv, tre olika vägar. Ibland handlar det inte om vad man målar utan hur man närmar sig det.",
+      loose: "Three techniques compared: 1) Full wet-on-wet 2) Dry brush only 3) Mixed. Paper: Arches 300gsm cold press.",
+      joy: "Three attempts at the same silence. Each one heard something different.",
+      time: "30 min (kan batch-filmas)", viral: "Hög",
+      principle: "Blockeringslogik: variera en sak åt gången. Tydlig jämförelse = tydligt sparvärde."
+    },
+    {
+      title: "Before vs after: one technique that changes everything",
+      fn: "RECEPT", format: "Karusell",
+      desc: "A/B-jämförelse med och utan en specifik teknik. Extremt engagerande.",
+      ig: "Same painting.\n\nLeft: before lifting.\nRight: after.\n\nOne technique. Complete transformation.",
+      akv: "Före och efter lyftteknik. Samma målning, helt annat ljus.",
+      loose: "Lifting technique on dry wash — side by side. The light comes back if you know where to look.",
+      joy: "Sometimes the painting happens in the taking away, not the adding.",
+      time: "15 min", viral: "Hög",
+      principle: "RECEPT-format: tydlig A/B ger omedelbart sparvärde."
+    },
+  ],
+  story: [
+    {
+      title: "Studio glimpse — trafikmotor till feedpost",
+      fn: "WOW", format: "Stories",
+      desc: "Inte en kopia av posten. En hård hook som leder till feedposten. Detalj eller crop som väcker nyfikenhet.",
+      ig: "Story med stark crop/detalj + CTA 'New post' → feed",
+      time: "2 min", viral: "Trafikmotor",
+      principle: "Storyn ska inte vara en miniatyr av posten. Den ska vara en trafikmotor till posten."
+    },
+    {
+      title: "Poll: which color first?",
+      fn: "RECEPT", format: "Stories + Poll",
+      desc: "Interaktiv story som ökar engagement rate. Organisk poll, inte engagemangsfiske.",
+      ig: "Poll: 'Starting a new piece. Warm palette or cool palette?'",
+      time: "2 min", viral: "Engagement",
+      principle: "Polls fungerar när de känns organiska, inte som engagemangsfiske."
+    },
+    {
+      title: "Process close-up — re-share efter 2-3h",
+      fn: "WOW", format: "Stories",
+      desc: "Kort svepvideo eller detalj som tillför ett nytt lager till feedposten. Re-share om posten behöver hjälp.",
+      ig: "Quick close-up video of detail + swipe-up to post",
+      time: "3 min", viral: "Support",
+      principle: "Re-share efter 2-3 timmar om posten behöver hjälp. Tillför nytt lager, inte kopia."
+    },
+    {
+      title: "Q&A: ask me anything about watercolor",
+      fn: "RECEPT", format: "Stories + Q&A",
+      desc: "Frågelåda. Svara 3-5 frågor. Spara som highlights. Bygger relation.",
+      ig: "Question sticker: 'Ask me anything about watercolor'",
+      time: "10 min", viral: "Relation",
+      principle: "Frågor byggda på genuin nyfikenhet, inte algorithmsignaler."
+    },
+    {
+      title: "Today's palette from a walk",
+      fn: "WOW", format: "Stories",
+      desc: "Foto från naturen + eyedropper-palett. Snabbt, vackert, kopplat till det nordiska.",
+      ig: "Nature photo + color palette overlay: 'Today's colors'",
+      time: "3 min", viral: "Medel",
+      principle: "Nordiska landskap och ljusförändringar — Olas kärninnehåll."
+    },
+  ],
+  collab: [
+    {
+      title: "Collab Reel: same subject, two artists",
+      fn: "WOW", format: "Collab + Reels",
+      desc: "Instagram Collab-funktion. Bådas flöde. +50% räckvidd. Hitta konstnärer i din storlek (300-800 följare).",
+      ig: "Same light. Two brushes. Two truths.\n\nCollab with @artistname",
+      akv: "Samma motiv, två tolkningar. Det är det fina med akvarell — det finns inget 'rätt'.",
+      loose: "Same reference, different palettes. @artistname used a limited cool palette, I went warm and loose. Swipe to compare.",
+      joy: "Two artists, one moment. Both paintings are right.",
+      time: "30 min", viral: "Mycket hög",
+      principle: "Collab visar inlägget på båda kontonas flöde. Hitta 3-5 konstnärer i din storlek."
+    },
+    {
+      title: "Let followers choose the subject",
+      fn: "WOW", format: "Stories → Reels",
+      desc: "Followers röstar. Du målar. Filma processen. Delaktighet = lojalitet.",
+      ig: "You chose it. I painted it.\n\nThe subject I never would have picked — and might paint again.",
+      akv: "Ni valde motivet. Jag målade det. Resultatet överraskade oss alla.",
+      loose: "Community-picked subject painted wet-on-wet. 20 minutes, one take.",
+      joy: "You asked for a rainy street. Here's what the water made of it.",
+      time: "5 min setup", viral: "Engagement",
+      principle: "Co-emergence (Innovation Design): bjud in community. Deras input förändrar verket."
+    },
+    {
+      title: "Palette swap challenge",
+      fn: "WOW", format: "Collab + Reels",
+      desc: "Byt palett med annan konstnär. Oväntat, roligt, delbart.",
+      ig: "Wrong palette. Right painting?\n\nSwapped colors with @artistname. Neither of us saw this coming.",
+      akv: "Vi bytte paletter. Att måla med andras färger är som att prata med en ny accent.",
+      loose: "Palette swap: their pigments, my technique. The granulation caught me off guard. See @artistname for the reverse.",
+      joy: "Someone else's colors. Your own language. That's the experiment.",
+      time: "20 min", viral: "Mycket hög",
+      principle: "Block & Shift: blockera din vanliga palett, följ det oväntade."
+    },
+  ],
+  emergent: [
+    {
+      title: "ENGAGE: Painting without intent to post",
+      fn: "WOW", format: "Reels / Bild",
+      desc: "Filma en session där du målar utan plan, utan avsikt att publicera. Visa vad som uppstår. 'Get out of your head — join the world.' Resultatet blir oförutsägbart och genuint.",
+      ig: "No plan. No reference. Just water and whatever showed up.\n\nSometimes the most interesting work begins where intention ends.",
+      akv: "Målade utan plan idag. Ingen referens, ingen skiss. Bara vatten och det som dök upp. Det är oftast då det mest intressanta händer.",
+      loose: "Unplanned painting session — no reference, no sketch. Just responding to the water. The bloom at the end was entirely accidental.",
+      joy: "I sat down with no idea what to paint. The paper decided for me.",
+      time: "0 min extra", viral: "Hög",
+      principle: "ENGAGE-fasen: kreativitet börjar i görande, inte i tänkande. 'Before we have an idea we are already doing something novel that we cannot explain.'"
+    },
+    {
+      title: "DISCLOSE: The invisible rules of watercolor Instagram",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Namnge de osynliga reglerna som alla akvarellkonton följer utan att tänka på det. Att avslöja paradigmet ÄR kraftfullt content — ingen annan gör det.",
+      ig: "The invisible rulebook of watercolor Instagram:\n\n1. Always show the finished piece\n2. Process must look effortless\n3. Palettes must be photogenic\n4. Mistakes get deleted\n\nWhat if we stopped following it?",
+      akv: "Det finns ett osynligt regelverk vi alla följer utan att tänka. Jag försökte skriva ner det. Slide 5 överraskade mig mest.",
+      loose: "We all follow the same unwritten rules. Here are 7 I identified — and the ones I'm choosing to break.",
+      joy: "What if the most honest painting is the one you almost didn't share?",
+      time: "20 min", viral: "Mycket hög",
+      principle: "DISCLOSE-fasen: 'The worlds we inhabit are almost totally invisible to us.' Att namnge paradigmet bryter det."
+    },
+    {
+      title: "DEVIATE: I blocked my favorite technique",
+      fn: "WOW", format: "Reels",
+      desc: "Välj din vanligaste teknik/färg/vana och blockera den medvetet. Filma vad som händer. Block & Shift synliggjort — otroligt engagerande.",
+      ig: "I blocked my most-used technique for a week.\n\nDay 1: panic.\nDay 3: frustration.\nDay 5: something I've never made before.",
+      akv: "Blockerade min vanligaste teknik i en vecka. Dag 1 var kaos. Dag 5 hittade jag något nytt.",
+      loose: "Blocked: wet-on-wet. Forced: dry brush only. The result forced me to think about edges completely differently.",
+      joy: "What happens when you take away the thing you rely on most? You find what's underneath.",
+      time: "5 min extra", viral: "Mycket hög",
+      principle: "DEVIATE / Block & Shift: 'You will never develop deep innovation if you do not block existing practices.' Gör blockeringen synlig — det ÄR storyn."
+    },
+    {
+      title: "What ELSE can this do? (Be Like a Crow)",
+      fn: "WOW", format: "Reels",
+      desc: "Ta ett verktyg/material/misstag och fråga: 'Vad MER kan detta göra?' Kråkan vid korsningen som knäcker nötter med bilar. Repurpose, exaptation, sidledes.",
+      ig: "A crow uses traffic to crack nuts.\n\nI used a failed wash as a starting point.\n\nThe question isn't 'what is this?' — it's 'what else can it do?'",
+      akv: "En misslyckad lavering. De flesta slänger den. Jag frågade: vad mer kan den här göra?",
+      loose: "Failed wash → scraped back → repainted selectively. The texture from the first attempt became the foundation. Exaptation in practice.",
+      joy: "The painting I almost threw away became the painting I'm most proud of this month.",
+      time: "10 min", viral: "Hög",
+      principle: "Exaptation / Be Like a Crow: 'Don't fixate on purpose — start using things in novel ways to discover what all else they might afford.'"
+    },
+    {
+      title: "EMERGE: Following the thread — one post led to this",
+      fn: "WOW", format: "Karusell / Reels",
+      desc: "Visa hur en oväntad reaktion på ett inlägg ledde dig till nästa experiment som ledde till nästa. Emergent kedja. Berättelsen OM processen att följa det oförutsedda.",
+      ig: "A comment on my last post made me try something I'd never considered.\n\nThat experiment led to this.\n\nYou lay down a path in walking.",
+      akv: "En kommentar ledde till ett experiment. Experimentet ledde hit. Jag hade aldrig kunnat planera den här resan.",
+      loose: "The thread: comment on edge technique → tested full lost-edge painting → discovered a process I'd never used. This is the result.",
+      joy: "I didn't plan this painting. A stranger's question planted the seed. That's how the best work finds you.",
+      time: "15 min", viral: "Hög",
+      principle: "EMERGE-fasen: 'One unintended possibility leading to another in a series of sideways moves and unanticipatable leaps.' Visa kedjan."
+    },
+    {
+      title: "Probes, not products — every post is an experiment",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Förklara ditt förhållningssätt: varje inlägg är en probe, inte en produkt. Du skickar ut experiment i världen för att se vad som händer. Meta-content om DIN process.",
+      ig: "I don't post finished work.\n\nI post probes — experiments sent into the world to see what resonates.\n\nThe response teaches me what to make next.\n\nEvery painting is a question, not an answer.",
+      akv: "Varje post är ett experiment, inte en slutprodukt. Responsen lär mig vad nästa steg är. Det är så processen fungerar.",
+      loose: "My approach: every post is a probe. Not a portfolio piece — a question. The engagement data isn't vanity metrics — it's feedback on direction.",
+      joy: "What if you stopped showing answers and started sharing questions?",
+      time: "15 min", viral: "Hög",
+      principle: "Probes: 'Use things as probes, not products.' Varje post sonderar okänd terräng. Det oväntade svaret ÄR datan."
+    },
+    {
+      title: "I posted what I would normally delete",
+      fn: "WOW", format: "Reels / Bild",
+      desc: "Publicera medvetet det du normalt raderar. Det halvfärdiga, det misslyckade, det konstiga. Aberrant beauty — det obekväma som ändå drar till sig.",
+      ig: "I almost deleted this.\n\nIt's unfinished. It's messy. Something about it won't let me look away.\n\nMaybe that's exactly the point.",
+      akv: "Det här var på väg att raderas. Men något i det fick mig att stanna. Ibland är det obekväma det mest intressanta.",
+      loose: "Normally this goes in the bin. Unresolved edges, muddy mid-tones. But the mood is there. Sharing the uncomfortable ones.",
+      joy: "The painting that almost didn't exist. Sometimes the ones that make us uneasy are the truest.",
+      time: "0 min", viral: "Mycket hög",
+      principle: "Aberrant Beauty: 'A novel and altogether strange but nonetheless compelling beauty — a disconcerting beauty.' Posta det som stör dig."
+    },
+    {
+      title: "The paradigm shift: art Instagram as emergent practice",
+      fn: "RECEPT", format: "Karusell",
+      desc: "5-7 slides som förklarar skillnaden mellan 'marknadsföringsparadigmet' och ditt sätt. Unikt meta-content som positionerar dig helt annorlunda.",
+      ig: "Two ways to use Instagram as an artist:\n\n1. The marketing way: define niche → plan content → optimize → grow\n\n2. The emergent way: engage deeply → notice patterns → block habits → follow the unexpected → co-evolve with your community\n\nI chose door 2.\n\nThe destination doesn't exist before you start walking.",
+      akv: "Det finns två sätt att använda Instagram som konstnär. Det ena är marknadsföring. Det andra är en kreativ praktik. Jag valde det andra.",
+      loose: "Adaptive vs exaptive approach to social media. Slides explain the framework I use — rooted in innovation design, not marketing.",
+      joy: "What if your Instagram account isn't a gallery? What if it's a garden — and you're not the only one growing?",
+      time: "25 min", viral: "Mycket hög",
+      principle: "Paradigmskiftet: Instagram inte som distributionskanal för befintlig konst, utan som aktivt medium där ny konst, identitet och community co-emergerar."
+    },
+    {
+      title: "Wanderer — you lay down the path in walking",
+      fn: "WOW", format: "Reels",
+      desc: "Poetiskt Reel. Filma en promenad i naturen som övergår till målande. Machados citat som textöverlägg. Stilla, meditativt, unikt.",
+      ig: "Wanderer, the road is your footsteps, nothing else.\n\nYou lay down a path in walking.\n\n— Antonio Machado",
+      akv: "Vandrare, vägen är dina fotsteg, inget annat. Du lägger stigen medan du går.",
+      loose: "From walk to palette to paper. No plan. The subject found me.",
+      joy: "The painting began on a walk. It always does, if you're paying attention.",
+      time: "15 min", viral: "Hög",
+      principle: "Machado-citatet som ramverk: destinationen existerar inte innan du börjar gå. Gäller både konst och Instagram."
+    },
+    {
+      title: "Creativity begins in doing, not thinking",
+      fn: "RECEPT", format: "Karusell",
+      desc: "Visa hur en målning uppstod UTAN föregående idé. Dokumentera processen där handen ledde och hjärnan följde. Anti-planering som metod.",
+      ig: "I didn't have an idea for this painting.\n\nI had a brush, water, and 30 minutes.\n\nThe idea showed up somewhere around minute 12.\n\nCreativity doesn't begin with ideas. It begins with doing.",
+      akv: "Hade ingen idé. Började ändå. Idén dök upp efter 12 minuter. Det är nästan alltid så det fungerar.",
+      loose: "No reference, no plan. Started with a random wash, responded to what appeared. The composition emerged at step 3.",
+      joy: "What if you stopped waiting for inspiration and just started?",
+      time: "10 min", viral: "Hög",
+      principle: "'Creativity does not begin with ideas but with highly engaged action and vague feelings.' Visa processen där görandet leder."
+    },
+  ],
+};
+
+const viralStrategies = [
+  {
+    title: "Reels dominerar — 89-99% av visningar",
+    desc: "Framgångsrika konstkonton får nästan alla sina visningar från Reels. Timelapse av målprocessen är det absolut bästa formatet. Du behöver ingen extra tid — filma medan du målar.",
+    impact: "Högst effekt på räckvidd"
+  },
+  {
+    title: "DM-delningar = #1 algoritmsignal",
+    desc: "2026 är DM-delningar den starkaste signalen för Instagrams algoritm — starkare än likes, kommentarer eller saves. Skapa content som folk vill skicka vidare: 'look at this!', 'so satisfying'.",
+    impact: "Starkaste enskilda faktorn för algoritmisk spridning"
+  },
+  {
+    title: "Saves slår likes 3x",
+    desc: "Saves väger 3 gånger mer än likes i algoritmens ranking. Utbildande content (tips, steg-för-steg, material-jämförelser) får flest saves. RECEPT-format är byggt för detta.",
+    impact: "Sparbart content = långsiktig synlighet"
+  },
+  {
+    title: "Collab-posts: +50% räckvidd direkt",
+    desc: "Instagrams Collab-funktion (upp till 5 pers) visar inlägget på alla medverkandes flöden. Hitta 3-5 konstnärer med 300-800 följare och gör regelbundna collabs.",
+    impact: "+50% räckvidd per collab-post"
+  },
+  {
+    title: "Karuseller: 3.4x fler sparningar",
+    desc: "Karuseller med 5-7 slides genererar 3.4x fler saves än statiska bilder. Steg-för-steg, jämförelser och samlingar fungerar bäst. Samlingsposter slår ofta enskilda verk för kall publik.",
+    impact: "Bästa formatet för sparvärde och nya följare"
+  },
+  {
+    title: "Första 0-2 sekunderna avgör allt",
+    desc: "Om tittaren inte hakas inom 2 sekunder scrollar de vidare. Öppna med starkaste visuella payoff, inte en långsam inledning. Hook = bild, inte text.",
+    impact: "Retention till payoff = algoritmens viktigaste mått på Reels"
+  },
+  {
+    title: "Längre story-drivet content 2026",
+    desc: "Trenden har skiftat: längre, berättande Reels (30-60 sek) outperformar korta klipp — förutsatt att de har tydlig narrativ kurva och payoff. Kvalitet > kvantitet.",
+    impact: "Genomsnittlig tittid viktigare än antal visningar"
+  },
+  {
+    title: "3-5 poster/vecka dubblar tillväxt",
+    desc: "Konton som postar 3-5 gånger/vecka växer mer än dubbelt så snabbt som 1-2/vecka. Men: tre kvalitetsposter slår fem mediokra. Batch-filma för att hålla tempot utan stress.",
+    impact: "Konsistens × kvalitet = tillväxt"
+  },
+  {
+    title: "15 min dagligt nisch-engagement",
+    desc: "Kommentera genuint på 5-10 konton i din nisch varje dag. Svara på alla kommentarer inom första timmen. Algorithmen prioriterar konton som aktivt deltar i community.",
+    impact: "Bygger community och signalerar relevans till algoritmen"
+  },
+  {
+    title: "Keyword-captions > hashtags 2026",
+    desc: "Instagrams sökalgoritm läser nu captions som söktext. Keyword-rika captions ('watercolor landscape painting process') väger tyngre än hashtags ensamma. Kombinera båda.",
+    impact: "SEO-tänk i captions ökar discoverability"
+  },
+  {
+    title: "30% tillväxt från 400 = realistiskt på 8 veckor",
+    desc: "Med konsistenta Reels, dagligt engagement och 2-3 collabs per månad är 400→520+ följare fullt möjligt på 4-8 veckor. Nyckeln: nå icke-följare via Reels + Explore.",
+    impact: "Ditt mål är realistiskt med rätt mix"
+  },
+  {
+    title: "Broadcast Channels — engagerad innerkrets",
+    desc: "Instagrams Broadcast Channels låter dig skapa en exklusiv kanal för dina mest engagerade följare. Perfekt för behind-the-scenes, tidiga visningar och polls. Bygger lojalitet.",
+    impact: "Skapar en kärna av ambassadörer"
+  },
+];
+
+const strategies = [
+  // --- PARADIGMSKIFTET ---
+  {
+    title: "Paradigmskiftet: kampanj → emergent praktik",
+    desc: "Gammalt sätt: definiera nisch → planera content → optimera → växa. Nytt sätt: engagera dig djupt → se mönster → blockera vanor → följ det oväntade → co-evolve med din community. Instagram är inte en distributionskanal — det är ett aktivt medium där ny konst och community uppstår tillsammans.",
+    impact: "Du lägger stigen medan du går. Destinationen existerar inte innan du börjar."
+  },
+  // --- EMERGENT FUTURES: 4 FASER ---
+  {
+    title: "A. ENGAGE — börja i världen, inte i huvudet",
+    desc: "Gå ut, engagera dig, följ vaga känslor. Måla utan plan. Utforska angränsande fält — inte bara akvarell utan arkitektur, botanik, filosofi. Kreativitet börjar i görande, inte i tänkande. 'Before we have an idea we are already doing something novel we cannot explain.'",
+    impact: "Samla utan agenda. Håll ett öga öppet för exaptiva möjligheter redan här."
+  },
+  {
+    title: "B. DISCLOSE — se de osynliga reglerna",
+    desc: "Vilka mönster upprepar sig i ditt arbete? Vad gör 'akvarell-Instagram' ALLTID? Namnge paradigmet: tutorials + färdiga verk + materiallistor. Att avslöja det osynliga bryter det. 'The worlds we inhabit are almost totally invisible to us — we simply take them to be reality.'",
+    impact: "Att namnge paradigmet ÄR kraftfullt content. Ingen annan gör det."
+  },
+  {
+    title: "C. DEVIATE — blockera, experimentera, följ",
+    desc: "Block & Shift: blockera en vana, teknik eller regel medvetet. Följ vad som uppstår. 'You will never develop deep innovation if you do not block existing practices.' Gör blockeringen synlig — det ÄR storyn. Ett obekvämt experiment är mer intressant än en polerad produkt.",
+    impact: "Här skapas det genuint unika content som ingen annan kan göra."
+  },
+  {
+    title: "D. EMERGE — co-evolve med community",
+    desc: "Det som började som experiment börjar hänga ihop till något nytt. Du och din publik co-emergerar — ingen är ensam författare. 'Have a gardening mindset: cultivation and growth.' Ditt konto blir sin egen värld, inte en portfolio.",
+    impact: "Loopa tillbaka: Engage → Disclose → Deviate → Emerge → Engage igen."
+  },
+  // --- NYCKELBEGREPP ---
+  {
+    title: "Exaptation — det oavsiktligas kraft",
+    desc: "Fiskfenor var inte gjorda för att gå — de blev fötter. GPS byggdes för satelliter, inte navigering. I akvarell: happy accidents, blooms, det misslyckade som öppnar en ny dörr. Fråga inte 'vad är detta?' utan 'vad MER kan detta göra?'",
+    impact: "Be Like a Crow: använd saker på nya sätt för att upptäcka vad de kan bli."
+  },
+  {
+    title: "Probes, inte produkter",
+    desc: "Varje post är ett experiment skickat ut i världen för att se vad som resonerar. Inte en färdig produkt — en sond i okänd terräng. Det oväntade svaret ÄR datan. 'Develop pirate projects — probes into the unknown — activating emergent unknowable potentials.'",
+    impact: "Spåra inte bara likes — spåra vad som ÖVERRASKAR dig."
+  },
+  {
+    title: "Aberrant beauty — det obekväma",
+    desc: "Genuin nyhet annonserar sig genom en konstig men övertygande skönhet. Posta det du nästan raderade. Det halvfärdiga, det stökiga, det du inte kan förklara men inte kan sluta titta på. 'Sensing and welcoming disconcerting forms of beauty is a critically important skill.'",
+    impact: "Det obekväma content som sticker ut är exakt det som går viralt bland artister."
+  },
+  // --- PROJEKTPRINCIPER ---
+  {
+    title: "Reveal & Conceal",
+    desc: "Visa lite, håll lite tillbaka, låt bilden bära känslan. 2-3 korta beats, en observation, ingen överlastad slutsats. Texten öppnar snarare än förklarar ihjäl.",
+    impact: "Olas röst blir starkast när den slutar försöka 'låta rätt'"
+  },
+  {
+    title: "WOW vs RECEPT",
+    desc: "WOW: räckvidd, känsla, reveal. RECEPT: sparningar, lärvärde, metod. Varje post har en uppgift. När de blandas för mycket blir innehållet otydligt.",
+    impact: "Skilj reveal från recept — då blir redigering, text och timing enklare"
+  },
+  {
+    title: "Konst först, förpackning direkt efter",
+    desc: "Verket styr allt. Posten hjälper det att bli sett. Konstverk och poster är inte samma sak — posten är verkets entré.",
+    impact: "Målningen är målningen. Posten är dess entré."
+  },
+  {
+    title: "Samma konstnärskap, olika entréer",
+    desc: "IG: engelska, kort, stark förpackning. Akvarellmålarna: svenska, vardaglig, process. Loose Watercolors: teknisk. Joy of Watercolour: varm, mänsklig. NAS: meriter, sammanhang.",
+    impact: "Kanalanpassning splittrar inte identiteten — det är olika dörrar till samma rum"
+  },
+];
+
+const hashtags = {
+  niche: ["#watercolor", "#watercolour", "#watercolorpainting", "#watercolorart", "#aquarelle", "#watercolorartist", "#watercolorillustration", "#loosewatercolor", "#watercolordaily", "#watercolorprocess"],
+  broad: ["#art", "#artist", "#painting", "#artwork", "#contemporaryart", "#artprocess", "#artistsoninstagram", "#artoftheday", "#fineart", "#nordicart"],
+  micro: ["#watercolorbloom", "#wetinwet", "#watercolorlove", "#paintingprocess", "#watercolorstudy", "#arttimelapse", "#watercolorinspo", "#watercolorlandscape", "#artstudio", "#pleinairwatercolor"],
+  community: ["#artcommunity", "#supportartists", "#creativecommunity", "#artistlife", "#studiolife", "#artjourney", "#watercolorclub", "#scandinavianart", "#landscapepainting", "#lightandcolor"],
+};
+
+let selectedCategory = 'all';
+let selectedHashtags = [];
+
+// ============================================================
+// FUNCTIONS
+// ============================================================
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function setCategory(cat, btn) {
+  selectedCategory = cat;
+  document.querySelectorAll('.gen-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getRandomItems(arr, count) {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+function copyCaption(el) {
+  const text = el.getAttribute('data-caption');
+  navigator.clipboard.writeText(text);
+  el.classList.add('copied');
+  setTimeout(() => el.classList.remove('copied'), 1500);
+}
+
+function generateIdea() {
+  let pool = [];
+  if (selectedCategory === 'all') {
+    Object.values(ideas).forEach(arr => pool.push(...arr));
+  } else if (selectedCategory === 'wow') {
+    Object.values(ideas).forEach(arr => pool.push(...arr.filter(i => i.fn === 'WOW')));
+  } else if (selectedCategory === 'recept') {
+    Object.values(ideas).forEach(arr => pool.push(...arr.filter(i => i.fn === 'RECEPT')));
+  } else {
+    pool = ideas[selectedCategory] || [];
+  }
+
+  const selected = getRandomItems(pool, 3);
+  const output = document.getElementById('ideaOutput');
+  output.style.display = 'block';
+
+  output.innerHTML = selected.map(idea => {
+    // Build caption blocks for each channel
+    let captions = '';
+    if (idea.ig) {
+      captions += `<div class="caption-block channel-ig" onclick="copyCaption(this)" data-caption="${esc(idea.ig)}"><div class="caption-label">Instagram (EN)</div>${nl(idea.ig)}</div>`;
+    }
+    if (idea.akv) {
+      captions += `<div class="caption-block channel-akv" onclick="copyCaption(this)" data-caption="${esc(idea.akv)}"><div class="caption-label">Akvarellmålarna (SV)</div>${nl(idea.akv)}</div>`;
+    }
+    if (idea.loose) {
+      captions += `<div class="caption-block channel-loose" onclick="copyCaption(this)" data-caption="${esc(idea.loose)}"><div class="caption-label">Loose Watercolors (EN)</div>${nl(idea.loose)}</div>`;
+    }
+    if (idea.joy) {
+      captions += `<div class="caption-block channel-joy" onclick="copyCaption(this)" data-caption="${esc(idea.joy)}"><div class="caption-label">Joy of Watercolour (EN)</div>${nl(idea.joy)}</div>`;
+    }
+
+    return `
+      <div class="idea-card">
+        <div class="idea-type">${idea.format}</div>
+        <h4>${idea.title}</h4>
+        <p>${idea.desc}</p>
+        ${captions}
+        ${idea.principle ? `<div class="principle-callout"><strong>Princip:</strong> ${idea.principle}</div>` : ''}
+        <div class="idea-meta">
+          <span class="idea-tag ${idea.fn === 'WOW' ? 'wow' : 'recept'} function-tag">${idea.fn}</span>
+          <span class="idea-tag time">Tid: ${idea.time}</span>
+          <span class="idea-tag tool">${idea.format}</span>
+          ${idea.viral ? `<span class="idea-tag">Viral: ${idea.viral}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function esc(s) { return s.replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function nl(s) { return s.replace(/\n/g, '<br>'); }
+
+// Weekly planner
+const dayNames = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
+const weekTemplates = [
+  { type: 'engage', label: 'Engagement', fn: '', ideas: ['Kommentera 10 konton', 'Svara på kommentarer', 'Dela andras konst'], time: '15 min', channels: '' },
+  { type: 'recept', label: 'RECEPT', fn: 'RECEPT', ideas: null, time: '20-30 min', channels: 'IG kväll → FB-grupper ons fm' },
+  { type: 'engage', label: 'Engagement', fn: '', ideas: ['FB-grupper förmiddag', 'Svara kommentarer', '15 min engagement'], time: '15 min', channels: '' },
+  { type: 'wow', label: 'WOW', fn: 'WOW', ideas: null, time: '20-30 min', channels: 'IG kväll → FB-grupper fre fm' },
+  { type: 'story', label: 'Story', fn: '', ideas: null, time: '5 min', channels: 'IG stories' },
+  { type: 'rest', label: 'Vila', fn: '', ideas: ['Måla för dig själv', 'Njut av helgen'], time: '0 min', channels: '' },
+  { type: 'community-type', label: 'Community', fn: 'WOW', ideas: null, time: '20-30 min', channels: 'IG kväll → FB-grupper mån fm' },
+];
+
+function generateWeek() {
+  const planner = document.getElementById('weekPlanner');
+  const receptIdeas = getRandomItems(Object.values(ideas).flat().filter(i => i.fn === 'RECEPT'), 2);
+  const wowIdeas = getRandomItems(Object.values(ideas).flat().filter(i => i.fn === 'WOW'), 2);
+  const storyIdeas = getRandomItems(ideas.story, 2);
+
+  let receptIdx = 0, wowIdx = 0, storyIdx = 0;
+  let totalMin = 0;
+
+  planner.innerHTML = weekTemplates.map((day, i) => {
+    let idea = '';
+    if (day.type === 'recept' && receptIdx < receptIdeas.length) {
+      idea = receptIdeas[receptIdx++].title;
+      totalMin += 25;
+    } else if (day.type === 'wow' && wowIdx < wowIdeas.length) {
+      idea = wowIdeas[wowIdx++].title;
+      totalMin += 25;
+    } else if (day.type === 'community-type' && wowIdx < wowIdeas.length) {
+      idea = wowIdeas[wowIdx++].title;
+      totalMin += 25;
+    } else if (day.type === 'story' && storyIdx < storyIdeas.length) {
+      idea = storyIdeas[storyIdx++].title;
+      totalMin += 5;
+    } else if (day.ideas) {
+      idea = day.ideas[Math.floor(Math.random() * day.ideas.length)];
+    }
+    if (day.type === 'engage') totalMin += 15;
+
+    return `
+      <div class="day-card ${day.type === 'rest' ? 'rest-day' : ''}">
+        <div class="day-name">${dayNames[i]}</div>
+        <span class="day-type ${day.type}">${day.label}</span>
+        <div class="day-idea">${idea}</div>
+        ${day.channels ? `<div class="day-channels">${day.channels}</div>` : ''}
+        <div class="time-est">${day.time}</div>
+      </div>
+    `;
+  }).join('');
+
+  totalMin += 15 * 5;
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  document.getElementById('weekTotal').textContent = `~${hours}h ${mins}min`;
+  updateBurnout(totalMin);
+}
+
+function updateBurnout(minutes) {
+  const level = document.getElementById('burnoutLevel');
+  const fill = document.getElementById('burnoutFill');
+  const tip = document.getElementById('burnoutTip');
+  const pct = Math.min((minutes / 600) * 100, 100);
+  fill.style.width = pct + '%';
+
+  if (pct < 40) {
+    level.className = 'burnout-level low'; level.textContent = 'Hållbart';
+    fill.style.background = 'linear-gradient(90deg, #4caf50, #8bc34a)';
+    tip.textContent = 'Bra balans. Repeterbar kvalitet, inte maximal produktion.';
+  } else if (pct < 65) {
+    level.className = 'burnout-level medium'; level.textContent = 'Medelbelastning';
+    fill.style.background = 'linear-gradient(90deg, #ff9800, #ffc107)';
+    tip.textContent = 'Görbart — men batch-filma och vila på helgen. Metoden måste gå att leva med.';
+  } else {
+    level.className = 'burnout-level high'; level.textContent = 'För mycket!';
+    fill.style.background = 'linear-gradient(90deg, #f44336, #ff5722)';
+    tip.textContent = 'Kom ihåg hösten. Minska, batch-filma mer, eller skippa en post.';
+  }
+}
+
+function renderStrategies() {
+  document.getElementById('strategyGrid').innerHTML = strategies.map(s => `
+    <div class="strategy-card">
+      <h4>${s.title}</h4>
+      <p>${s.desc}</p>
+      <div class="impact">${s.impact}</div>
+    </div>
+  `).join('');
+}
+
+function renderViralStrategies() {
+  document.getElementById('viralGrid').innerHTML = viralStrategies.map(s => `
+    <div class="strategy-card">
+      <h4>${s.title}</h4>
+      <p>${s.desc}</p>
+      <div class="impact">${s.impact}</div>
+    </div>
+  `).join('');
+}
+
+function renderHashtags() {
+  const render = (id, tags, cls) => {
+    document.getElementById(id).innerHTML = tags.map(t =>
+      `<span class="hashtag ${cls}" onclick="toggleHashtag(this, '${t}')">${t}</span>`
+    ).join('');
+  };
+  render('hashNiche', hashtags.niche, 'niche');
+  render('hashBroad', hashtags.broad, 'broad');
+  render('hashMicro', hashtags.micro, 'micro');
+  render('hashCommunity', hashtags.community, 'community');
+}
+
+function toggleHashtag(el, tag) {
+  const idx = selectedHashtags.indexOf(tag);
+  if (idx > -1) {
+    selectedHashtags.splice(idx, 1);
+    el.classList.remove('selected');
+  } else {
+    if (selectedHashtags.length >= 8) {
+      const oldest = selectedHashtags.shift();
+      document.querySelectorAll('.hashtag.selected').forEach(h => { if (h.textContent === oldest) h.classList.remove('selected'); });
+    }
+    selectedHashtags.push(tag);
+    el.classList.add('selected');
+  }
+  document.getElementById('hashCopied').textContent = selectedHashtags.join(' ') || 'Klicka på hashtags ovan...';
+}
+
+function copyHashtags() {
+  if (selectedHashtags.length > 0) {
+    navigator.clipboard.writeText(selectedHashtags.join(' '));
+    const btn = event.target;
+    btn.textContent = 'Kopierat!';
+    setTimeout(() => btn.textContent = 'Kopiera alla', 1500);
+  }
+}
+
+function clearHashtags() {
+  selectedHashtags = [];
+  document.querySelectorAll('.hashtag.selected').forEach(h => h.classList.remove('selected'));
+  document.getElementById('hashCopied').textContent = 'Klicka på hashtags ovan...';
+}
+
+// Init
+generateWeek();
+renderStrategies();
+renderViralStrategies();
+renderHashtags();
+</script>
+</body>
+</html>
