@@ -418,6 +418,36 @@
   .checklist-item { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.4rem 0; font-size: 0.85rem; color: #555; }
   .checklist-item input[type="checkbox"] { margin-top: 0.15rem; accent-color: var(--water-4); }
 
+  .mat-check {
+    display: flex; align-items: center; gap: 0.3rem;
+    padding: 0.35rem 0.7rem; background: var(--paper-warm); border-radius: 8px;
+    font-size: 0.8rem; color: #555; cursor: pointer; transition: all 0.15s;
+  }
+  .mat-check:has(input:checked) { background: var(--water-1); color: var(--water-5); font-weight: 500; }
+  .mat-check input { accent-color: var(--water-4); }
+
+  .camp-section { margin-top: 1.5rem; }
+  .camp-section h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 0.6rem; }
+  .camp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .camp-card { background: white; border-radius: 12px; padding: 1rem 1.2rem; box-shadow: 0 1px 6px var(--shadow); }
+  .camp-card .camp-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #999; margin-bottom: 0.3rem; font-weight: 600; }
+  .camp-card .camp-value { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+  .camp-card .camp-detail { font-size: 0.82rem; color: #666; margin-top: 0.3rem; line-height: 1.4; }
+
+  .camp-timeline { display: flex; flex-direction: column; gap: 0; margin-top: 1rem; }
+  .camp-time-item {
+    display: flex; gap: 1rem; padding: 0.8rem 0; border-left: 3px solid var(--water-2);
+    margin-left: 0.5rem; padding-left: 1rem; position: relative;
+  }
+  .camp-time-item::before {
+    content: ''; position: absolute; left: -6px; top: 1rem;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--water-4);
+  }
+  .camp-time-item .camp-when { font-size: 0.75rem; font-weight: 600; color: var(--water-5); min-width: 100px; flex-shrink: 0; }
+  .camp-time-item .camp-what { font-size: 0.82rem; color: #555; line-height: 1.4; }
+
+  @media (max-width: 768px) { .camp-row { grid-template-columns: 1fr; } }
+
   @media (max-width: 768px) {
     .header h1 { font-size: 1.6rem; }
     .week-planner { grid-template-columns: repeat(3, 1fr); }
@@ -479,12 +509,72 @@
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('ideas')">Idégenerator</button>
+    <button class="tab" onclick="switchTab('campaign')">Min målning</button>
     <button class="tab" onclick="switchTab('weekly')">Veckoplan</button>
     <button class="tab" onclick="switchTab('viral')">Virala strategier</button>
     <button class="tab" onclick="switchTab('strategies')">Principer</button>
     <button class="tab" onclick="switchTab('hashtags')">Hashtags</button>
     <button class="tab" onclick="switchTab('batch')">Arbetsflöde</button>
     <button class="tab" onclick="switchTab('checklist')">Checklista</button>
+  </div>
+
+  <!-- TAB: Min målning -->
+  <div class="tab-content" id="tab-campaign">
+    <div class="section">
+      <div class="generator">
+        <h3 style="font-family:'Playfair Display',serif; margin-bottom:0.5rem;">Min målning &mdash; publiceringsplan</h3>
+        <p style="font-size:0.85rem;color:#777;margin-bottom:1.5rem;">Beskriv din målning och vad du har dokumenterat. Få en komplett plan med funktion, format, captions per kanal, timing och story-strategi.</p>
+
+        <div style="display:grid;gap:1rem;">
+          <div>
+            <label style="font-size:0.78rem;font-weight:600;color:#666;display:block;margin-bottom:0.3rem;">Beskriv målningen / idén</label>
+            <textarea id="campDesc" rows="3" placeholder="T.ex. 'Vinterlandskap i skymningsljus, lös akvarell, fokus på valörer och kanter. Inspirerad av en promenad vid Mälaren.'" style="width:100%;padding:0.8rem;border:1px solid #ddd;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.88rem;resize:vertical;"></textarea>
+          </div>
+
+          <div>
+            <label style="font-size:0.78rem;font-weight:600;color:#666;display:block;margin-bottom:0.3rem;">Vad har du dokumenterat?</label>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;" id="campMaterial">
+              <label class="mat-check"><input type="checkbox" value="timelapse" checked> Timelapse</label>
+              <label class="mat-check"><input type="checkbox" value="closeups"> Närbilder under process</label>
+              <label class="mat-check"><input type="checkbox" value="finished" checked> Foto av färdigt verk</label>
+              <label class="mat-check"><input type="checkbox" value="detail"> Detaljbilder</label>
+              <label class="mat-check"><input type="checkbox" value="reference"> Referensfoto</label>
+              <label class="mat-check"><input type="checkbox" value="palette"> Palett / material</label>
+              <label class="mat-check"><input type="checkbox" value="sketches"> Skiss / förarbete</label>
+              <label class="mat-check"><input type="checkbox" value="failed"> Misslyckade moment</label>
+              <label class="mat-check"><input type="checkbox" value="nature"> Bild från platsen</label>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#666;display:block;margin-bottom:0.3rem;">Vad känns starkast?</label>
+              <select id="campStrength" style="width:100%;padding:0.6rem;border:1px solid #ddd;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.85rem;">
+                <option value="reveal">Överraskande slutresultat (reveal)</option>
+                <option value="process">Processen är fascinerande</option>
+                <option value="mood">Stämningen / känslan</option>
+                <option value="technique">En specifik teknik</option>
+                <option value="experiment">Experimentet i sig</option>
+                <option value="story">Berättelsen bakom</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#666;display:block;margin-bottom:0.3rem;">Vad vill du uppnå?</label>
+              <select id="campGoal" style="width:100%;padding:0.6rem;border:1px solid #ddd;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.85rem;">
+                <option value="reach">Nå nya människor (räckvidd)</option>
+                <option value="save">Sparvärde / utbildning</option>
+                <option value="relation">Fördjupa relation med följare</option>
+                <option value="portfolio">Visa konstnärskap (portfolio)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="generate-main" onclick="generateCampaign()">Skapa publiceringsplan</button>
+        </div>
+
+        <div id="campOutput" style="margin-top:1.5rem;display:none;"></div>
+      </div>
+    </div>
   </div>
 
   <!-- TAB: Idégenerator -->
@@ -1412,6 +1502,265 @@ function clearHashtags() {
   selectedHashtags = [];
   document.querySelectorAll('.hashtag.selected').forEach(h => h.classList.remove('selected'));
   document.getElementById('hashCopied').textContent = 'Klicka på hashtags ovan...';
+}
+
+// ============================================================
+// CAMPAIGN PLANNER
+// ============================================================
+
+function generateCampaign() {
+  const desc = document.getElementById('campDesc').value.trim();
+  if (!desc) { alert('Beskriv din målning först!'); return; }
+
+  const materials = [...document.querySelectorAll('#campMaterial input:checked')].map(c => c.value);
+  const strength = document.getElementById('campStrength').value;
+  const goal = document.getElementById('campGoal').value;
+
+  // Determine function (WOW vs RECEPT)
+  const fnMap = {
+    'reach': 'WOW', 'save': 'RECEPT', 'relation': 'WOW', 'portfolio': 'WOW'
+  };
+  const postFn = fnMap[goal] || 'WOW';
+
+  // Determine best format based on materials + strength
+  let format, formatReason;
+  const hasVideo = materials.includes('timelapse') || materials.includes('closeups');
+  const hasMultipleImages = materials.filter(m => ['finished','detail','reference','palette','sketches','nature'].includes(m)).length >= 3;
+
+  if (strength === 'reveal' && hasVideo) {
+    format = 'Reel'; formatReason = 'Stark reveal + videomaterial = Reel med payoff-timing.';
+  } else if (strength === 'process' && hasVideo) {
+    format = 'Reel'; formatReason = 'Fascinerande process + timelapse = snabb, tydlig Reel.';
+  } else if (strength === 'technique' && hasMultipleImages) {
+    format = 'Karusell'; formatReason = 'Teknikfokus + flera bilder = steg-för-steg karusell med sparvärde.';
+  } else if (strength === 'experiment') {
+    format = hasVideo ? 'Reel' : 'Karusell'; formatReason = 'Experiment-content: visa blockeringen och vad som hände.';
+  } else if (hasMultipleImages && goal === 'save') {
+    format = 'Karusell'; formatReason = 'Sparvärde + flera bilder = karusell som folk bokmärker.';
+  } else if (hasVideo) {
+    format = 'Reel'; formatReason = 'Videomaterial finns — Reels ger mest räckvidd (89-99% av visningar).';
+  } else if (hasMultipleImages) {
+    format = 'Karusell'; formatReason = 'Flera starka bilder — karusell ger 3.4x fler sparningar.';
+  } else {
+    format = 'Bild + storytelling caption'; formatReason = 'En stark bild med reveal & conceal-caption.';
+  }
+
+  // First frame recommendation
+  const firstFrameMap = {
+    'reveal': 'Starkaste slutresultatet / payoff. Inte processen — slutet först.',
+    'process': 'Det mest visuellt fascinerande ögonblicket i processen. Bloom, färgmöte, vattenrörelse.',
+    'mood': 'Bilden som bäst fångar stämningen. Helbild eller stämningsfull detalj.',
+    'technique': 'Närbild på tekniken i aktion. Detalj som väcker nyfikenhet.',
+    'experiment': 'Det oväntade resultatet. Visa "slutet" först — sen berättelsen om hur.',
+    'story': 'Det mest emotionellt laddade ögonblicket. Platsen, ljuset, känslan.',
+  };
+
+  // Caption templates per channel — reveal & conceal, Ola's voice
+  const captionData = buildCaptions(desc, strength, goal);
+
+  // Story strategy
+  let storyStrategy;
+  if (format === 'Reel') {
+    storyStrategy = 'Närbild/detalj som INTE finns i reelen + "New reel" CTA. Re-share efter 2-3h om den behöver hjälp.';
+  } else if (format === 'Karusell') {
+    storyStrategy = 'Slide 1 eller bästa detaljen med hård crop + "Swipe through" CTA. Eventuell poll som kompletterar.';
+  } else {
+    storyStrategy = 'Starkt beskuren detalj + "New post" CTA. Lägg till en process-glimt om du har material.';
+  }
+
+  // Timing
+  const timingMap = {
+    'reach': { day: 'Torsdag kväll 18-21', why: 'WOW-slot: bäst för räckvidd och reveal.' },
+    'save': { day: 'Tisdag kväll 18-21', why: 'RECEPT-slot: bäst för sparvärde och lärcontent.' },
+    'relation': { day: 'Söndag kväll 18-21', why: 'Community-slot: bäst för relation och samtal.' },
+    'portfolio': { day: 'Torsdag kväll 18-21', why: 'WOW-slot: starkaste räckviddsfönstret.' },
+  };
+  const timing = timingMap[goal];
+
+  // FB groups schedule
+  const fbSchedule = [
+    { group: 'Akvarellmålarna', when: 'Nästa förmiddag ~09-10', tone: 'Svenska, vardaglig, gärna process' },
+    { group: 'Loose Watercolors', when: 'Nästa förmiddag ~09-10', tone: 'Engelska, teknisk, konkret lärpoäng' },
+    { group: 'Joy of Watercolour', when: 'Nästa förmiddag ~10-11', tone: 'Engelska, varm, mänsklig, känsla > teknik' },
+  ];
+
+  // Render output
+  const output = document.getElementById('campOutput');
+  output.style.display = 'block';
+  output.innerHTML = `
+    <div class="camp-section">
+      <div class="camp-row">
+        <div class="camp-card" style="border-left:4px solid ${postFn === 'WOW' ? '#c62828' : '#2e7d32'}">
+          <div class="camp-label">Funktion</div>
+          <div class="camp-value">${postFn}</div>
+          <div class="camp-detail">${postFn === 'WOW' ? 'Räckvidd, känsla, reveal, första intryck' : 'Sparvärde, lärvärde, metod, närstudium'}</div>
+        </div>
+        <div class="camp-card" style="border-left:4px solid var(--water-4)">
+          <div class="camp-label">Format</div>
+          <div class="camp-value">${format}</div>
+          <div class="camp-detail">${formatReason}</div>
+        </div>
+      </div>
+
+      <div class="camp-row">
+        <div class="camp-card" style="border-left:4px solid var(--pigment-gold)">
+          <div class="camp-label">Första rutan / hook</div>
+          <div class="camp-detail">${firstFrameMap[strength]}</div>
+          <div class="principle-callout" style="margin-top:0.5rem;"><strong>Fråga:</strong> Vad är det för fråga första sekunden planterar?</div>
+        </div>
+        <div class="camp-card" style="border-left:4px solid var(--pigment-rose)">
+          <div class="camp-label">Story-strategi</div>
+          <div class="camp-detail">${storyStrategy}</div>
+          <div class="principle-callout" style="margin-top:0.5rem;"><strong>Regel:</strong> Storyn är trafikmotor, inte miniatyr av posten.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="camp-section">
+      <h4>Captions per kanal</h4>
+      <p style="font-size:0.78rem;color:#aaa;margin-bottom:0.8rem;">Klicka för att kopiera. Reveal & conceal: kort, rak, låt bilden bära.</p>
+      <div class="caption-block channel-ig" onclick="copyCaption(this)" data-caption="${esc(captionData.ig)}">
+        <div class="caption-label">Instagram (EN)</div>
+        ${nl(captionData.ig)}
+      </div>
+      <div class="caption-block channel-akv" onclick="copyCaption(this)" data-caption="${esc(captionData.akv)}">
+        <div class="caption-label">Akvarellmålarna (SV)</div>
+        ${nl(captionData.akv)}
+      </div>
+      <div class="caption-block channel-loose" onclick="copyCaption(this)" data-caption="${esc(captionData.loose)}">
+        <div class="caption-label">Loose Watercolors (EN)</div>
+        ${nl(captionData.loose)}
+      </div>
+      <div class="caption-block channel-joy" onclick="copyCaption(this)" data-caption="${esc(captionData.joy)}">
+        <div class="caption-label">Joy of Watercolour (EN)</div>
+        ${nl(captionData.joy)}
+      </div>
+    </div>
+
+    <div class="camp-section">
+      <h4>Publiceringstidslinje</h4>
+      <div class="camp-timeline">
+        <div class="camp-time-item">
+          <div class="camp-when">${timing.day}</div>
+          <div class="camp-what"><strong>Instagram-post</strong> — ${timing.why}<br>Var närvarande första timmen. Svara på kommentarer direkt.</div>
+        </div>
+        <div class="camp-time-item">
+          <div class="camp-when">+30 min</div>
+          <div class="camp-what"><strong>Story</strong> — ${storyStrategy.split('.')[0]}.</div>
+        </div>
+        <div class="camp-time-item">
+          <div class="camp-when">+2-3 timmar</div>
+          <div class="camp-what"><strong>Re-share story</strong> om posten behöver hjälp. Ny vinkel/detalj.</div>
+        </div>
+        ${fbSchedule.map(fb => `
+        <div class="camp-time-item">
+          <div class="camp-when">${fb.when}</div>
+          <div class="camp-what"><strong>${fb.group}</strong> — ${fb.tone}. Anpassad text, gärna variation i bildcrop.</div>
+        </div>
+        `).join('')}
+        <div class="camp-time-item">
+          <div class="camp-when">+24-48h</div>
+          <div class="camp-what"><strong>Utvärdera:</strong> Vad fungerade? Vad fungerade inte? Vad testar vi nästa gång?<br>Kolla: sparningar, retention, icke-följare.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="camp-section">
+      <h4>Hashtags (förslag)</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+        ${suggestHashtags(desc).map(h => `<span class="hashtag niche" onclick="toggleHashtag(this, '${h}')">${h}</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function buildCaptions(desc, strength, goal) {
+  // Extract keywords from description
+  const d = desc.toLowerCase();
+  const hasLandscape = /landskap|landscape|natur|nature|skog|forest|sjö|lake|hav|sea|berg|mountain|stad|city|urban/.test(d);
+  const hasLight = /ljus|light|skymning|dusk|dawn|gryning|sol|sun|dimma|fog|dis/.test(d);
+  const hasWater = /vatten|water|regn|rain|snö|snow|is|ice|vinter|winter/.test(d);
+  const hasMood = /stämning|mood|tyst|quiet|still|lugn|calm|minne|memory/.test(d);
+
+  // IG caption — reveal & conceal, 2-3 beats, English
+  const igOpeners = [
+    "Some paintings arrive quietly.",
+    "This one started with a question I couldn't answer.",
+    "Not every painting needs to be loud.",
+    "There's a moment where the water knows more than you do.",
+    "I almost stopped too early.",
+    "Sometimes the subject finds you.",
+    "The light only lasted a few minutes. The painting keeps it.",
+    "This is what patience looks like in pigment.",
+    "You lay down a path in walking. This was today's path.",
+    "The paper was still wet when I decided to trust it.",
+  ];
+
+  const igClosers = {
+    'reveal': "\n\nThe last wash changed everything.",
+    'process': "\n\nThe process taught me more than the result.",
+    'mood': "",
+    'technique': "\n\nOne technique. The rest is just listening.",
+    'experiment': "\n\nI didn't plan this. That's the point.",
+    'story': "\n\nSome places stay with you. This is how I remember it.",
+  };
+
+  const ig = igOpeners[Math.floor(Math.random() * igOpeners.length)] + igClosers[strength];
+
+  // Akvarellmålarna — Swedish, vardaglig, process-fokus
+  const akvPhrases = [
+    "Jobbade med den här idag.",
+    "Det blev inte som jag tänkte. Det blev bättre.",
+    "Ibland handlar det mest om att veta när man ska sluta.",
+    "Testade något nytt här. Vattnet fick bestämma mer än vanligt.",
+    "Enkel övning, överraskande resultat.",
+    "Den här tog ett tag att landa i.",
+  ];
+  const akv = akvPhrases[Math.floor(Math.random() * akvPhrases.length)] + (hasLight ? " Ljuset var det svåraste." : "") + (hasMood ? " Stämningen fick styra." : "");
+
+  // Loose Watercolors — English, technical, concrete
+  const loosePhrases = [
+    `Wet-on-wet start, then selective lifting in the final stage.`,
+    `Working with lost and found edges throughout. The balance shifted three times.`,
+    `Limited palette study — value range over color variety.`,
+    `Full wet approach, no masking. Timing the drying stages was everything.`,
+    `Edge control exercise. Hard edges only where the eye needs to land.`,
+    `Granulation doing the heavy lifting in the mid-tones.`,
+  ];
+  const loose = loosePhrases[Math.floor(Math.random() * loosePhrases.length)];
+
+  // Joy of Watercolour — English, warm, human, feeling > technique
+  const joyPhrases = [
+    "Some paintings are about remembering. This is one of those.",
+    "The water did something I didn't expect. I let it.",
+    "There's a stillness in this one I'm still trying to understand.",
+    "Not my best technique. Maybe my truest painting this month.",
+    "It started as practice. It ended as something I want to keep looking at.",
+    "The kind of painting that makes you slow down.",
+  ];
+  const joy = joyPhrases[Math.floor(Math.random() * joyPhrases.length)];
+
+  return { ig, akv, loose, joy };
+}
+
+function suggestHashtags(desc) {
+  const d = desc.toLowerCase();
+  const tags = ['#watercolor', '#watercolorpainting', '#artprocess'];
+
+  if (/landskap|landscape/.test(d)) tags.push('#watercolorlandscape', '#landscapepainting');
+  if (/ljus|light|skymning|dawn|dusk/.test(d)) tags.push('#lightandcolor', '#goldenhour');
+  if (/vinter|winter|snö|snow/.test(d)) tags.push('#winterpainting', '#coldlight');
+  if (/stad|city|urban/.test(d)) tags.push('#urbanwatercolor', '#cityscapes');
+  if (/hav|sea|vatten|water/.test(d)) tags.push('#seascape', '#watercolorseascape');
+  if (/natur|nature|skog|forest/.test(d)) tags.push('#natureart', '#nordicnature');
+
+  tags.push('#aquarelle', '#artistsoninstagram');
+
+  if (/experiment|test/.test(d)) tags.push('#artexperiment');
+  if (/valör|value|kant|edge/.test(d)) tags.push('#watercolortechnique', '#loosewatercolor');
+
+  // Cap at 8
+  return [...new Set(tags)].slice(0, 8);
 }
 
 // Init
